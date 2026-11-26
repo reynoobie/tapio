@@ -225,3 +225,12 @@
 .section-more[open] > button:last-child { top: 86px; }
 .polished-builder .preview-device.desktop { --preview-width: 100%; }
 .landing-dark .polished-builder .preview-device { color-scheme: dark; }
+
+/* Public profiles are independent visitor pages, including for signed-in owners. */
+.public-profile.standalone-profile { max-width: none; min-height: 100dvh; margin: 0; padding: clamp(0px, 2vw, 24px); }
+.standalone-profile > .digital-profile { width: 100%; max-width: 760px; min-height: calc(100dvh - 48px); margin-inline: auto; }
+.standalone-profile > .standalone-status, .standalone-profile > .empty { max-width: 760px; margin: 0 auto; padding: 32px 20px; }
+@media (max-width: 639px) {
+  .public-profile.standalone-profile { padding: 0; }
+  .standalone-profile > .digital-profile { min-height: 100dvh; border-radius: 0; }
+}

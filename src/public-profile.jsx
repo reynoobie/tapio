@@ -1,7 +1,7 @@
 import {CloudImage,useImageUrl} from './components/CloudImage'
 import {useEffect,useState} from 'react'
-import {Link,useLocation,useParams} from 'react-router-dom'
-import {ArrowLeft,AtSign,Briefcase,CalendarDays,Contact,FileText,Globe,Image,Link2,Mail,MapPin,Music,Package,PenLine,Phone,QrCode,Share2,ShoppingBag,UserRound} from 'lucide-react'
+import {Link,useParams} from 'react-router-dom'
+import {AtSign,Briefcase,CalendarDays,Contact,FileText,Globe,Image,Link2,Mail,MapPin,Music,Package,PenLine,Phone,QrCode,Share2,ShoppingBag,UserRound} from 'lucide-react'
 import {doc,onSnapshot} from 'firebase/firestore'
 import {db,call} from './lib/firebase'
 import {imagePrefix} from './lib/firestore-actions'
@@ -13,7 +13,6 @@ import {contrast,readableInk} from './themes'
 import {ShareProfile} from './share'
 import {saveContact} from './lib/vcf'
 import {SocialIcon} from './social-icons'
-import {ThemeToggle,useSiteTheme} from './site-theme'
 const image = value => value?.startsWith(imagePrefix)||/^data:image\/(png|jpeg|webp|gif);base64,/.test(value||'') ? value : safeLink(value)
 function formatPhone(phone){
   if(!phone)return ''
@@ -24,7 +23,6 @@ function formatPhone(phone){
 
 export function ProfileView({profile:p,mode,publicView=false,onEdit,editing=false}){
   const {setNotice,state,update}=useStore()
-  const {theme:siteTheme}=useSiteTheme()
   const [sharing,setSharing]=useState(false)
   const [returnContact,setReturnContact]=useState('')
   const [contactInfo,setContactInfo]=useState({name:'',email:''})
@@ -38,7 +36,7 @@ export function ProfileView({profile:p,mode,publicView=false,onEdit,editing=fals
   const backgroundImage=p.background==='Uploaded image'&&resolvedBackground
   const accessibleInk=(color,background)=>color&&contrast(color,background)>=4.5
     ?color:contrast('#000000',background)>=4.5?'#000000':readableInk(background)
-  const profileTheme=publicView&&siteTheme==='dark'&&!custom?'Dark':p.theme
+  const profileTheme=p.theme
   const style={
     '--p-accent':accent,
     '--p-custom-bg':custom?p.color:undefined,
@@ -102,15 +100,13 @@ export function ProfileView({profile:p,mode,publicView=false,onEdit,editing=fals
     })}</div>
     {publicView&&mode==='Professional'&&p.contactBack&&<Button kind="secondary" onClick={()=>setReturnContact('Share your contact')}>Share Your Contact</Button>}
     {publicView&&mode==='Professional'&&Object.values(p.privacy||{}).includes('Request access')&&<Button kind="secondary" onClick={()=>setReturnContact('Request contact details')}>Request Contact Details</Button>}
-    <div className="profile-brand"><Link to="/">Made with tap.io.</Link></div>
+    <div className="profile-brand">{publicView?<span>Made with tap.io.</span>:<Link to="/">Made with tap.io.</Link>}</div>
     {sharing&&<ShareProfile path={profilePath} close={()=>setSharing(false)}/>}
     {returnContact&&<Dialog title={returnContact} close={()=>setReturnContact('')}><p>Share your details with this profile owner.</p><form onSubmit={async event=>{event.preventDefault();if(!contactInfo.name.trim())return;try{await call('contact',{...contactInfo,username:p.username,request:returnContact});setReturnContact(false);setNotice('Contact request sent.')}catch(error){setNotice(error.message)}}}><Field label="Your name" value={contactInfo.name} required onChange={name=>setContactInfo({...contactInfo,name})}/><Field label="Your email" type="email" value={contactInfo.email} required onChange={email=>setContactInfo({...contactInfo,email})}/><button className="button">Share Contact</button></form></Dialog>}
   </article>
 }
 export function PublicProfile(){
   const {username}=useParams()
-  const {state:routeState}=useLocation()
-  const {state}=useStore()
   const [loaded,setLoaded]=useState(null)
   useEffect(()=>{
     let stopMode=()=>{}
@@ -134,6 +130,6 @@ export function PublicProfile(){
     if(robots){robots.name='robots';robots.content='noindex';document.head.append(robots)}
     return ()=>{document.title=previous;robots?.remove()}
   },[published])
-  const backTo=routeState?.backTo==='/app/cards'?'/app/cards':state.session==='customer'?'/app':state.session==='admin'?'/admin':'/'
-  return <main className="public-profile"><div className="profile-theme-toggle"><Button kind="secondary" to={backTo}><ArrowLeft size={16} aria-hidden="true"/> {backTo==='/'?'Back to website':backTo==='/app/cards'?'Back to cards':'Back to account'}</Button><ThemeToggle/></div>{!record?<p role="status">Loading profile…</p>:published?<ProfileView profile={{...published,username}} mode={record.data.active} publicView/>:<Empty title="Profile unavailable"><p>{record.error||'This profile may be unpublished or the link may have changed.'}</p><Button to="/">Go to tap.io</Button></Empty>}</main>
+  const background=published?.theme==='Custom'?published.color:published?.theme==='Dark'?'#14161f':'#f4f6fa'
+  return <main className="public-profile standalone-profile" style={{background}}>{!record?<p className="standalone-status" role="status">Loading profile…</p>:published?<ProfileView profile={{...published,username}} mode={record.data.active} publicView/>:<Empty title="Profile unavailable"><p>{record.error||'This profile may be unpublished or the link may have changed.'}</p></Empty>}</main>
 }

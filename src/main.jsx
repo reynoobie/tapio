@@ -38,6 +38,8 @@ const Analytics=lazy(()=>import('./analytics'))
 
 function ChatOverlay(){
   const {state}=useStore()
+  const {pathname}=useLocation()
+  if(/^\/(p|u|c)\//.test(pathname))return null
   return state.session?<Suspense fallback={null}><SignedInChat/></Suspense>:null
 }
 
@@ -53,7 +55,7 @@ function Feedback(){
   const {pathname,hash}=useLocation()
   useEffect(()=>{if(hash){requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView());return}window.scrollTo(0,0)},[pathname,hash])
   useEffect(()=>{if(!notice)return;toast(notice);setNotice('')},[notice,setNotice])
-  return <>{state.syncError&&<div className="builder-banner" role="alert">{state.syncError}</div>}<Toaster position="top-center" toastOptions={{duration:4000,style:{background:'#191922',color:'white'}}}/></>
+  return <>{!/^\/(p|u|c)\//.test(pathname)&&state.syncError&&<div className="builder-banner" role="alert">{state.syncError}</div>}<Toaster position="top-center" toastOptions={{duration:4000,style:{background:'#191922',color:'white'}}}/></>
 }
 function Legacy(){
   const {pathname,search,hash}=useLocation()
