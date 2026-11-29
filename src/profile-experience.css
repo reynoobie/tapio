@@ -245,7 +245,7 @@
 .contact-options strong { font-size: 1rem; }
 .contact-options small { font-size: .875rem; color: var(--profile-muted, #475569); overflow-wrap: anywhere; }
 
-.polished-profile .profile-social-row { flex-wrap: nowrap; align-items: center; justify-content: safe center; gap: 10px; margin: 6px 0 8px; padding: 2px; overflow-x: auto; }
+.polished-profile .profile-social-row { flex-wrap: nowrap; align-items: center; justify-content: safe center; gap: 10px; margin: 12px 0; padding: 14px 16px; overflow-x: auto; border: 1px solid var(--profile-border); border-radius: 16px; background: var(--profile-surface); color: var(--profile-ink); box-shadow: 0 2px 8px #0f172a0a; }
 .polished-profile .profile-social-row a { flex: 0 0 44px; margin: 0; background: var(--profile-surface); border: 1px solid var(--profile-border); }
 .polished-profile .profile-social-row a svg { width: 22px; height: 22px; }
 .profile-social-row a:focus-visible { outline: 3px solid var(--p-accent); outline-offset: -3px; }
