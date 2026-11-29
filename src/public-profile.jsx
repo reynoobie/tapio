@@ -61,6 +61,15 @@ export function ProfileView({profile:p,mode,publicView=false,onEdit,editing=fals
   const order=type=>priority.includes(type)?priority.indexOf(type):priority.length
   const visibleSections=p.sections.map((section,index)=>({section,index})).filter(({section})=>!section.hidden)
   if(publicView)visibleSections.sort((a,b)=>order(a.section.type)-order(b.section.type))
+  const socialSection=visibleSections.find(({section})=>section.type==='Social Links')
+  const seenSocialUrls=new Set()
+  const socialLinks=p.links.filter(link=>{
+    const url=safeLink(link.url)
+    if(!url||seenSocialUrls.has(url))return false
+    seenSocialUrls.add(url)
+    return true
+  })
+
   const activate=(name,index,key)=>()=>onEdit?.(name,index,key)
   const identity=(key,value)=>onEdit?<button className="preview-text-target" type="button" onClick={activate('Profile',undefined,key)} aria-label={'Focus '+key+' field'}>{value}</button>:value
   const profilePath=publicView?'/p/'+p.username:'/p/'+state.account.username
@@ -83,7 +92,8 @@ export function ProfileView({profile:p,mode,publicView=false,onEdit,editing=fals
       <button className="profile-save-contact" type="button" aria-haspopup="dialog" aria-expanded={contactOpen} onClick={()=>setContactOpen(true)}><Contact size={18} aria-hidden="true"/> Contact</button>
       <div className="profile-secondary-actions"><Button kind="secondary" onClick={share}><Share2 size={16} aria-hidden="true"/> Share</Button><Button kind="secondary" onClick={()=>setSharing(true)}><QrCode size={16} aria-hidden="true"/> QR</Button></div>
     </div>
-    <div className={'profile-sections '+layout}>{visibleSections.map(({section,index})=>{
+    {socialSection&&(socialLinks.length>0||onEdit)&&<nav className="profile-social-icons profile-social-row" aria-label="Social links">{socialLinks.map(link=><a key={safeLink(link.url)} href={safeLink(link.url)} target="_blank" rel="noreferrer" aria-label={link.platform&&link.platform!=='Custom'?link.platform:link.label||new URL(safeLink(link.url)).hostname}><SocialIcon link={link}/></a>)}{!socialLinks.length&&onEdit&&<button type="button" className="preview-text-target" onClick={activate('Social Links',socialSection.index)}>Add your first social link</button>}{editing&&onEdit&&<button type="button" className="icon" aria-label="Edit social links" onClick={activate('Social Links',socialSection.index)}><PenLine size={15}/></button>}</nav>}
+    <div className={'profile-sections '+layout}>{visibleSections.filter(({section})=>!['Social Links','Contact Information'].includes(section.type)).map(({section,index})=>{
       const type=section.type
       const Icon=icons[type]||CalendarDays
       const list=(type==='Social Links'?p.links:p.buttons).filter(link=>safeLink(link.url))

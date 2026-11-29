@@ -244,3 +244,7 @@
 .contact-options a > span { display: grid; gap: 3px; min-width: 0; }
 .contact-options strong { font-size: 1rem; }
 .contact-options small { font-size: .875rem; color: var(--profile-muted, #475569); overflow-wrap: anywhere; }
+
+.polished-profile .profile-social-row { flex-wrap: nowrap; align-items: center; gap: 10px; margin: 12px 0 16px; padding: 4px 2px; overflow-x: auto; }
+.polished-profile .profile-social-row a { flex: 0 0 44px; margin: 0; background: transparent; }
+.profile-social-row a:focus-visible { outline: 3px solid var(--p-accent); outline-offset: -3px; }
