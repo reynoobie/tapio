@@ -11,7 +11,7 @@ import {useStore} from './store'
 import {Button,Dialog,Empty,Field,ProfileLink} from './ui'
 import {contrast,readableInk} from './themes'
 import {ShareProfile} from './share'
-import {saveContact} from './lib/vcf'
+import ContactOptions from './components/ContactOptions'
 import {SocialIcon} from './social-icons'
 const image = value => value?.startsWith(imagePrefix)||/^data:image\/(png|jpeg|webp|gif);base64,/.test(value||'') ? value : safeLink(value)
 function formatPhone(phone){
@@ -24,6 +24,7 @@ function formatPhone(phone){
 export function ProfileView({profile:p,mode,publicView=false,onEdit,editing=false}){
   const {setNotice,state,update}=useStore()
   const [sharing,setSharing]=useState(false)
+  const [contactOpen,setContactOpen]=useState(false)
   const [returnContact,setReturnContact]=useState('')
   const [contactInfo,setContactInfo]=useState({name:'',email:''})
   const visibleContact=Object.fromEntries(['email','phone','website'].map(key=>[key,(!p.privacy?.[key]||p.privacy[key]==='Public')?p[key]:'']))
@@ -79,7 +80,7 @@ export function ProfileView({profile:p,mode,publicView=false,onEdit,editing=fals
     {p.location&&<p className="profile-location"><MapPin size={15} aria-hidden="true"/>{p.location}</p>}
     {(p.bio||onEdit)&&<p className="profile-bio">{identity('bio',p.bio||'Add a short bio')}</p>}
     <div className="profile-primary-actions">
-      {<button className="profile-save-contact" type="button" onClick={()=>{saveContact({...p,...visibleContact});if(publicView)call('track',{username:p.username,event:'contacts'}).catch(()=>{})}}><Contact size={18} aria-hidden="true"/> Save Contact</button>}
+      <button className="profile-save-contact" type="button" aria-haspopup="dialog" aria-expanded={contactOpen} onClick={()=>setContactOpen(true)}><Contact size={18} aria-hidden="true"/> Contact</button>
       <div className="profile-secondary-actions"><Button kind="secondary" onClick={share}><Share2 size={16} aria-hidden="true"/> Share</Button><Button kind="secondary" onClick={()=>setSharing(true)}><QrCode size={16} aria-hidden="true"/> QR</Button></div>
     </div>
     <div className={'profile-sections '+layout}>{visibleSections.map(({section,index})=>{
@@ -101,6 +102,7 @@ export function ProfileView({profile:p,mode,publicView=false,onEdit,editing=fals
     {publicView&&mode==='Professional'&&p.contactBack&&<Button kind="secondary" onClick={()=>setReturnContact('Share your contact')}>Share Your Contact</Button>}
     {publicView&&mode==='Professional'&&Object.values(p.privacy||{}).includes('Request access')&&<Button kind="secondary" onClick={()=>setReturnContact('Request contact details')}>Request Contact Details</Button>}
     <div className="profile-brand">{publicView?<span>Made with tap.io.</span>:<Link to="/">Made with tap.io.</Link>}</div>
+    {contactOpen&&<Dialog title={'Contact '+(p.name||'profile owner')} className="contact-dialog" close={()=>setContactOpen(false)}><p>Choose how you’d like to get in touch.</p><ContactOptions email={visibleContact.email} phone={visibleContact.phone} phoneLabel={formatPhone(visibleContact.phone)} onChoose={()=>{setContactOpen(false);if(publicView)call('track',{username:p.username,event:'contacts'}).catch(()=>{})}}/></Dialog>}
     {sharing&&<ShareProfile path={profilePath} close={()=>setSharing(false)}/>}
     {returnContact&&<Dialog title={returnContact} close={()=>setReturnContact('')}><p>Share your details with this profile owner.</p><form onSubmit={async event=>{event.preventDefault();if(!contactInfo.name.trim())return;try{await call('contact',{...contactInfo,username:p.username,request:returnContact});setReturnContact(false);setNotice('Contact request sent.')}catch(error){setNotice(error.message)}}}><Field label="Your name" value={contactInfo.name} required onChange={name=>setContactInfo({...contactInfo,name})}/><Field label="Your email" type="email" value={contactInfo.email} required onChange={email=>setContactInfo({...contactInfo,email})}/><button className="button">Share Contact</button></form></Dialog>}
   </article>
